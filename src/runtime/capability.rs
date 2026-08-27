@@ -1,7 +1,4 @@
-use serde::{
-    de::{Deserializer, Error},
-    Deserialize, Serialize,
-};
+use serde::{de::Deserializer, Deserialize, Serialize, Serializer};
 use std::collections::HashSet;
 
 use strum_macros::{Display, EnumString};
@@ -9,7 +6,7 @@ use strum_macros::{Display, EnumString};
 /// Capabilities is a unique set of Capability values.
 pub type Capabilities = HashSet<Capability>;
 
-#[derive(Clone, Copy, Debug, EnumString, Eq, Display, Hash, PartialEq, Serialize)]
+#[derive(Clone, Debug, EnumString, Eq, Display, Hash, PartialEq)]
 /// All available capabilities.
 ///
 /// For the purpose of performing permission checks, traditional UNIX
@@ -25,26 +22,22 @@ pub type Capabilities = HashSet<Capability>;
 /// can be independently enabled and disabled. Capabilities are a per-thread attribute.
 #[strum(serialize_all = "SCREAMING_SNAKE_CASE")]
 pub enum Capability {
-    #[serde(rename = "CAP_AUDIT_CONTROL")]
     /// Enable and disable kernel auditing; change auditing filter rules;
     /// retrieve auditing status and filtering rules.
     ///
     /// _since Linux 2.6.11_
     AuditControl,
 
-    #[serde(rename = "CAP_AUDIT_READ")]
     /// Allow reading the audit log via multicast netlink socket.
     ///
     /// _since Linux 3.16_
     AuditRead,
 
-    #[serde(rename = "CAP_AUDIT_WRITE")]
     /// Write records to kernel auditing log.
     ///
     /// _since Linux 2.6.11_
     AuditWrite,
 
-    #[serde(rename = "CAP_BLOCK_SUSPEND")]
     /// Employ features that can block system suspend
     /// ([epoll(7)](https://man7.org/linux/man-pages/man7/epoll.7.html)
     /// **EPOLLWAKEUP**, `/proc/sys/wake_lock`).
@@ -52,7 +45,6 @@ pub enum Capability {
     /// _since Linux 3.5_
     BlockSuspend,
 
-    #[serde(rename = "CAP_BPF")]
     /// Employ privileged BPF operations; see
     /// [bpf(2)](https://man7.org/linux/man-pages/man2/bpf.2.html) and
     /// [bpf-helpers(7)](https://man7.org/linux/man-pages/man7/bpf-helpers.7.html).
@@ -63,7 +55,6 @@ pub enum Capability {
     /// _since Linux 5.8_
     Bpf,
 
-    #[serde(rename = "CAP_CHECKPOINT_RESTORE")]
     /// - update `/proc/sys/kernel/ns_last_pid` (see
     ///   [pid_namespaces(7)](https://man7.org/linux/man-pages/man7/pid_namespaces.7.html))
     /// - employ the set_tid feature of
@@ -77,18 +68,15 @@ pub enum Capability {
     /// _since Linux 5.9_
     CheckpointRestore,
 
-    #[serde(rename = "CAP_CHOWN")]
     /// Make arbitrary changes to file UIDs and GIDs (see
     /// [chown(2)](https://man7.org/linux/man-pages/man2/chown.2.html)).
     Chown,
 
-    #[serde(rename = "CAP_DAC_OVERRIDE")]
     /// Bypass file read, write, and execute permission checks.
     ///
     /// (DAC is an abbreviation of "discretionary access control".)
     DacOverride,
 
-    #[serde(rename = "CAP_DAC_READ_SEARCH")]
     /// - bypass file read permission checks and directory read and execute
     ///   permission checks
     /// - invoke
@@ -99,7 +87,6 @@ pub enum Capability {
     ///   file descriptor.
     DacReadSearch,
 
-    #[serde(rename = "CAP_FOWNER")]
     /// - Bypass permission checks on operations that normally require the
     ///   filesystem UID of the process to match the UID of the file (e.g.,
     ///   [chmod(2)](https://man7.org/linux/man-pages/man2/chmod.2.html),
@@ -121,14 +108,12 @@ pub enum Capability {
     /// is applicable. It doesn't override MAC and DAC restrictions.
     Fowner,
 
-    #[serde(rename = "CAP_FSETID")]
     /// - don't clear set-user-ID and set-group-ID mode bits when a file is
     ///   modified
     /// - set the set-group-ID bit for a file whose GID does not match the
     ///   filesystem or any of the supplementary GIDs of the calling process
     Fsetid,
 
-    #[serde(rename = "CAP_IPC_LOCK")]
     /// - lock memory
     ///   ([mlock(2)](https://man7.org/linux/man-pages/man2/mlock.2.html),
     ///   [mlockall(2)](https://man7.org/linux/man-pages/man2/mlockall.2.html),
@@ -140,11 +125,9 @@ pub enum Capability {
     ///   [shmctl(2)](https://man7.org/linux/man-pages/man2/shmctl.2.html))
     IpcLock,
 
-    #[serde(rename = "CAP_IPC_OWNER")]
     /// Bypass permission checks for operations on System V IPC objects.
     IpcOwner,
 
-    #[serde(rename = "CAP_KILL")]
     /// Bypass permission checks for sending signals (see
     /// [kill(2)](https://man7.org/linux/man-pages/man2/kill.2.html)). This
     /// includes use of the
@@ -152,19 +135,16 @@ pub enum Capability {
     /// **KDSIGACCEPT** operation.
     Kill,
 
-    #[serde(rename = "CAP_LEASE")]
     /// Establish leases on arbitrary files (see
     /// [fcntl(2)](https://man7.org/linux/man-pages/man2/fcntl.2.html)).
     ///
     /// _since Linux 2.4_
     Lease,
 
-    #[serde(rename = "CAP_LINUX_IMMUTABLE")]
     /// Set the **FS_APPEND_FL** and **FS_IMMUTABLE_FL** inode flags (see
     /// [ioctl_iflags(2)](https://man7.org/linux/man-pages/man2/ioctl_iflags.2.html)).
     LinuxImmutable,
 
-    #[serde(rename = "CAP_MAC_ADMIN")]
     /// Allow MAC configuration or state changes.
     ///
     /// Implemented for the Smack Linux Security Module (LSM).
@@ -172,7 +152,6 @@ pub enum Capability {
     /// _since Linux 2.6.25_
     MacAdmin,
 
-    #[serde(rename = "CAP_MAC_OVERRIDE")]
     /// Override Mandatory Access Control (MAC).
     ///
     /// Implemented for the Smack Linux Security Module (LSM).
@@ -180,14 +159,12 @@ pub enum Capability {
     /// _since Linux 2.6.25_
     MacOverride,
 
-    #[serde(rename = "CAP_MKNOD")]
     /// Create special files using
     /// [mknod(2)](https://man7.org/linux/man-pages/man2/mknod.2.html).
     ///
     /// _since Linux 2.4_
     Mknod,
 
-    #[serde(rename = "CAP_NET_ADMIN")]
     /// Perform various network-related operations:
     /// - interface configuration
     /// - administration of IP firewall, masquerading, and accounting
@@ -204,21 +181,17 @@ pub enum Capability {
     ///   **SO_RCVBUFFORCE** and **SO_SNDBUFFORCE**
     NetAdmin,
 
-    #[serde(rename = "CAP_NET_BIND_SERVICE")]
     /// Bind a socket to Internet domain privileged ports (port numbers less
     /// than 1024).
     NetBindService,
 
-    #[serde(rename = "CAP_NET_BROADCAST")]
     /// (Unused) Make socket broadcasts, and listen to multicasts.
     NetBroadcast,
 
-    #[serde(rename = "CAP_NET_RAW")]
     /// - use RAW and PACKET sockets
     /// - bind to any address for transparent proxying
     NetRaw,
 
-    #[serde(rename = "CAP_PERFMON")]
     /// Employ various performance-monitoring mechanisms, including:
     /// - call
     ///   [perf_event_open(2)](https://man7.org/linux/man-pages/man2/perf_event_open.2.html)
@@ -231,20 +204,17 @@ pub enum Capability {
     /// _since Linux 5.8_
     Perfmon,
 
-    #[serde(rename = "CAP_SETGID")]
     /// - make arbitrary manipulations of process GIDs and supplementary GID list
     /// - forge GID when passing socket credentials via UNIX domain sockets
     /// - write a group ID mapping in a user namespace (see
     ///   [user_namespaces(7)](https://man7.org/linux/man-pages/man7/user_namespaces.7.html))
     Setgid,
 
-    #[serde(rename = "CAP_SETFCAP")]
     /// Set arbitrary capabilities on a file.
     ///
     /// _since Linux 2.6.24_
     Setfcap,
 
-    #[serde(rename = "CAP_SETPCAP")]
     /// If file capabilities are supported (i.e., since LinuxIDMapping 2.6.24):
     /// add any capability from the calling thread's bounding set to its
     /// inheritable set; drop capabilities from the bounding set (via
@@ -259,7 +229,6 @@ pub enum Capability {
     /// semantics for such kernels.)
     Setpcap,
 
-    #[serde(rename = "CAP_SETUID")]
     /// - make arbitrary manipulations of process UIDs
     ///   ([setuid(2)](https://man7.org/linux/man-pages/man2/setuid.2.html),
     ///   [setreuid(2)](https://man7.org/linux/man-pages/man2/setreuid.2.html),
@@ -270,7 +239,6 @@ pub enum Capability {
     ///   [user_namespaces(7)](https://man7.org/linux/man-pages/man7/user_namespaces.7.html))
     Setuid,
 
-    #[serde(rename = "CAP_SYS_ADMIN")]
     /// - perform a range of system administration operations including:
     ///   [quotactl(2)](https://man7.org/linux/man-pages/man2/quotactl.2.html),
     ///   [mount(2)](https://man7.org/linux/man-pages/man2/mount.2.html),
@@ -363,18 +331,15 @@ pub enum Capability {
     ///   (see [sched(7)](https://man7.org/linux/man-pages/man7/sched.7.html))
     SysAdmin,
 
-    #[serde(rename = "CAP_SYS_BOOT")]
     /// Use [reboot(2)](https://man7.org/linux/man-pages/man2/reboot.2.html) and
     /// [kexec_load(2)](https://man7.org/linux/man-pages/man2/kexec_load.2.html).
     SysBoot,
 
-    #[serde(rename = "CAP_SYS_CHROOT")]
     /// - use [chroot(2)](https://man7.org/linux/man-pages/man2/chroot.2.html)
     /// - change mount namespaces using
     ///   [setns(2)](https://man7.org/linux/man-pages/man2/setns.2.html)
     SysChroot,
 
-    #[serde(rename = "CAP_SYS_MODULE")]
     /// - load and unload kernel modules (see
     ///   [init_module(2)](https://man7.org/linux/man-pages/man2/init_module.2.html)
     ///   and
@@ -383,7 +348,6 @@ pub enum Capability {
     ///   capability bounding set
     SysModule,
 
-    #[serde(rename = "CAP_SYS_NICE")]
     /// - lower the process nice value
     ///   ([nice(2)](https://man7.org/linux/man-pages/man2/nice.2.html),
     ///   [setpriority(2)](https://man7.org/linux/man-pages/man2/setpriority.2.html))
@@ -409,11 +373,9 @@ pub enum Capability {
     ///   [move_pages(2)](https://man7.org/linux/man-pages/man2/move_pages.2.html)
     SysNice,
 
-    #[serde(rename = "CAP_SYS_PACCT")]
     /// Use [acct(2)](https://man7.org/linux/man-pages/man2/acct.2.html).
     SysPacct,
 
-    #[serde(rename = "CAP_SYS_PTRACE")]
     /// - trace arbitrary processes using
     ///   [ptrace(2)](https://man7.org/linux/man-pages/man2/ptrace.2.html)
     /// - apply
@@ -427,7 +389,6 @@ pub enum Capability {
     ///   [kcmp(2)](https://man7.org/linux/man-pages/man2/kcmp.2.html)
     SysPtrace,
 
-    #[serde(rename = "CAP_SYS_RAWIO")]
     /// - perform I/O port operations
     ///   ([iopl(2)](https://man7.org/linux/man-pages/man2/iopl.2.html) and
     ///   [ioperm(2)](https://man7.org/linux/man-pages/man2/ioperm.2.html));
@@ -447,7 +408,6 @@ pub enum Capability {
     /// - perform a range of device-specific operations on other devices
     SysRawio,
 
-    #[serde(rename = "CAP_SYS_RESOURCE")]
     /// - use reserved space on ext2 filesystems
     /// - make [ioctl(2)](https://man7.org/linux/man-pages/man2/ioctl.2.html)
     ///   calls controlling ext3 journaling
@@ -482,7 +442,6 @@ pub enum Capability {
     ///   set by a process with **CAP_SYS_RESOURCE**
     SysResource,
 
-    #[serde(rename = "CAP_SYS_TIME")]
     /// - set system clock
     ///   ([settimeofday(2)](https://man7.org/linux/man-pages/man2/settimeofday.2.html),
     ///   [stime(2)](https://man7.org/linux/man-pages/man2/stime.2.html),
@@ -490,7 +449,6 @@ pub enum Capability {
     /// - set real-time (hardware) clock
     SysTime,
 
-    #[serde(rename = "CAP_SYS_TTY_CONFIG")]
     /// - use
     ///   [vhangup(2)](https://man7.org/linux/man-pages/man2/vhangup.2.html)
     /// - employ various privileged
@@ -498,7 +456,6 @@ pub enum Capability {
     ///   operations on virtual terminals
     SysTtyConfig,
 
-    #[serde(rename = "CAP_SYSLOG")]
     /// - perform privileged
     ///   [syslog(2)](https://man7.org/linux/man-pages/man2/syslog.2.html)
     ///   operations. See
@@ -512,79 +469,109 @@ pub enum Capability {
     /// _since Linux 2.6.37_
     Syslog,
 
-    #[serde(rename = "CAP_WAKE_ALARM")]
     /// Trigger something that will wake up the system (set
     /// **CLOCK_REALTIME_ALARM** and **CLOCK_BOOTTIME_ALARM** timers).
     /// _since Linux 3.0_
     WakeAlarm,
+
+    /// A capability this crate does not know, kept verbatim as it was written
+    /// in the configuration.
+    ///
+    /// Runtimes are expected to report and ignore these rather than refuse the
+    /// container, so that a configuration naming a capability added by a newer
+    /// kernel still works on an older runtime.
+    #[strum(disabled)]
+    Unknown(String),
+}
+
+impl Capability {
+    /// Returns the capability with the given name, or `None` if the name does not
+    /// match any known capability.
+    ///
+    /// This function strips all "CAP_" prefixes to normalize capability names.
+    /// This ensures correct adaptation regardless of whether users specify
+    /// CAP_XXX or XXX directly at the upper layer(Specially k8s), making the
+    /// API more flexible and user-friendly.
+    /// Examples: "CAP_SYS_ADMIN", "SYS_ADMIN"
+    pub fn from_name(name: &str) -> Option<Self> {
+        let upper = name.to_uppercase();
+
+        let mut clean_cap = upper.as_str();
+        while let Some(stripped) = clean_cap.strip_prefix("CAP_") {
+            clean_cap = stripped;
+        }
+
+        let capability = match clean_cap {
+            "AUDIT_CONTROL" => Self::AuditControl,
+            "AUDIT_READ" => Self::AuditRead,
+            "AUDIT_WRITE" => Self::AuditWrite,
+            "BLOCK_SUSPEND" => Self::BlockSuspend,
+            "BPF" => Self::Bpf,
+            "CHECKPOINT_RESTORE" => Self::CheckpointRestore,
+            "CHOWN" => Self::Chown,
+            "DAC_OVERRIDE" => Self::DacOverride,
+            "DAC_READ_SEARCH" => Self::DacReadSearch,
+            "FOWNER" => Self::Fowner,
+            "FSETID" => Self::Fsetid,
+            "IPC_LOCK" => Self::IpcLock,
+            "IPC_OWNER" => Self::IpcOwner,
+            "KILL" => Self::Kill,
+            "LEASE" => Self::Lease,
+            "LINUX_IMMUTABLE" => Self::LinuxImmutable,
+            "MAC_ADMIN" => Self::MacAdmin,
+            "MAC_OVERRIDE" => Self::MacOverride,
+            "MKNOD" => Self::Mknod,
+            "NET_ADMIN" => Self::NetAdmin,
+            "NET_BIND_SERVICE" => Self::NetBindService,
+            "NET_BROADCAST" => Self::NetBroadcast,
+            "NET_RAW" => Self::NetRaw,
+            "PERFMON" => Self::Perfmon,
+            "SETGID" => Self::Setgid,
+            "SETFCAP" => Self::Setfcap,
+            "SETPCAP" => Self::Setpcap,
+            "SETUID" => Self::Setuid,
+            "SYS_ADMIN" => Self::SysAdmin,
+            "SYS_BOOT" => Self::SysBoot,
+            "SYS_CHROOT" => Self::SysChroot,
+            "SYS_MODULE" => Self::SysModule,
+            "SYS_NICE" => Self::SysNice,
+            "SYS_PACCT" => Self::SysPacct,
+            "SYS_PTRACE" => Self::SysPtrace,
+            "SYS_RAWIO" => Self::SysRawio,
+            "SYS_RESOURCE" => Self::SysResource,
+            "SYS_TIME" => Self::SysTime,
+            "SYS_TTY_CONFIG" => Self::SysTtyConfig,
+            "SYSLOG" => Self::Syslog,
+            "WAKE_ALARM" => Self::WakeAlarm,
+            _ => return None,
+        };
+
+        Some(capability)
+    }
+}
+
+impl Serialize for Capability {
+    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        match self {
+            Self::Unknown(name) => serializer.serialize_str(name),
+            known => serializer.serialize_str(&format!("CAP_{known}")),
+        }
+    }
 }
 
 impl<'de> Deserialize<'de> for Capability {
+    /// Deserialization never fails: a name this crate does not know becomes
+    /// [`Capability::Unknown`] instead of an error, leaving it to the runtime to
+    /// report and ignore it.
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,
     {
         let input = String::deserialize(deserializer)?;
-        let upper = input.to_uppercase();
-
-        // Extract the capability name from various input formats.
-        //
-        // This function strips all "CAP_" prefixes to normalize capability names.
-        // This ensures correct adaptation regardless of whether users specify
-        // CAP_XXX or XXX directly at the upper layer(Specially k8s), making the
-        // API more flexible and user-friendly.
-        // Examples: "CAP_SYS_ADMIN", "SYS_ADMIN"
-        //
-        let mut clean_cap = upper.as_str();
-        while let Some(stripped) = clean_cap.strip_prefix("CAP_") {
-            clean_cap = stripped;
-        }
-        match clean_cap {
-            "AUDIT_CONTROL" => Ok(Self::AuditControl),
-            "AUDIT_READ" => Ok(Self::AuditRead),
-            "AUDIT_WRITE" => Ok(Self::AuditWrite),
-            "BLOCK_SUSPEND" => Ok(Self::BlockSuspend),
-            "BPF" => Ok(Self::Bpf),
-            "CHECKPOINT_RESTORE" => Ok(Self::CheckpointRestore),
-            "CHOWN" => Ok(Self::Chown),
-            "DAC_OVERRIDE" => Ok(Self::DacOverride),
-            "DAC_READ_SEARCH" => Ok(Self::DacReadSearch),
-            "FOWNER" => Ok(Self::Fowner),
-            "FSETID" => Ok(Self::Fsetid),
-            "IPC_LOCK" => Ok(Self::IpcLock),
-            "IPC_OWNER" => Ok(Self::IpcOwner),
-            "KILL" => Ok(Self::Kill),
-            "LEASE" => Ok(Self::Lease),
-            "LINUX_IMMUTABLE" => Ok(Self::LinuxImmutable),
-            "MAC_ADMIN" => Ok(Self::MacAdmin),
-            "MAC_OVERRIDE" => Ok(Self::MacOverride),
-            "MKNOD" => Ok(Self::Mknod),
-            "NET_ADMIN" => Ok(Self::NetAdmin),
-            "NET_BIND_SERVICE" => Ok(Self::NetBindService),
-            "NET_BROADCAST" => Ok(Self::NetBroadcast),
-            "NET_RAW" => Ok(Self::NetRaw),
-            "PERFMON" => Ok(Self::Perfmon),
-            "SETGID" => Ok(Self::Setgid),
-            "SETFCAP" => Ok(Self::Setfcap),
-            "SETPCAP" => Ok(Self::Setpcap),
-            "SETUID" => Ok(Self::Setuid),
-            "SYS_ADMIN" => Ok(Self::SysAdmin),
-            "SYS_BOOT" => Ok(Self::SysBoot),
-            "SYS_CHROOT" => Ok(Self::SysChroot),
-            "SYS_MODULE" => Ok(Self::SysModule),
-            "SYS_NICE" => Ok(Self::SysNice),
-            "SYS_PACCT" => Ok(Self::SysPacct),
-            "SYS_PTRACE" => Ok(Self::SysPtrace),
-            "SYS_RAWIO" => Ok(Self::SysRawio),
-            "SYS_RESOURCE" => Ok(Self::SysResource),
-            "SYS_TIME" => Ok(Self::SysTime),
-            "SYS_TTY_CONFIG" => Ok(Self::SysTtyConfig),
-            "SYSLOG" => Ok(Self::Syslog),
-            "WAKE_ALARM" => Ok(Self::WakeAlarm),
-            other => Err(Error::custom(format!(
-                "no variant for {input} (converted to {other})",
-            ))),
-        }
+        Ok(Self::from_name(&input).unwrap_or(Self::Unknown(input)))
     }
 }
 
@@ -622,6 +609,47 @@ mod tests {
         assert_eq!(res.len(), 2);
         assert!(res.contains(&Capability::Syslog));
         assert!(res.contains(&Capability::Chown));
+        Ok(())
+    }
+
+    #[test]
+    fn unknown_capability_is_kept_verbatim() {
+        assert_eq!(
+            Capability::from_name("cap_syslog"),
+            Some(Capability::Syslog)
+        );
+        assert_eq!(Capability::from_name("TEST_CAP"), None);
+
+        // an unknown name deserializes instead of failing the whole document
+        let cap: Capability = serde_json::from_str("\"TEST_CAP\"").unwrap();
+        assert_eq!(cap, Capability::Unknown("TEST_CAP".to_string()));
+
+        // and round-trips exactly as written, casing included
+        let cap: Capability = serde_json::from_str("\"&]HWHbJBqh\"").unwrap();
+        assert_eq!(serde_json::to_string(&cap).unwrap(), "\"&]HWHbJBqh\"");
+    }
+
+    #[test]
+    fn capability_sets_keep_unknown_capabilities() -> Result<()> {
+        let caps: crate::runtime::LinuxCapabilities = serde_json::from_str(
+            r#"{
+                "bounding": ["TEST_CAP", "CAP_CHOWN"],
+                "effective": ["cap_syslog"]
+            }"#,
+        )?;
+
+        assert_eq!(
+            caps.bounding().as_ref().unwrap(),
+            &Capabilities::from([
+                Capability::Chown,
+                Capability::Unknown("TEST_CAP".to_string())
+            ])
+        );
+        assert_eq!(
+            caps.effective().as_ref().unwrap(),
+            &Capabilities::from([Capability::Syslog])
+        );
+        assert!(caps.inheritable().is_none());
         Ok(())
     }
 
